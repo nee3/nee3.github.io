@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TETRIS — ブラウザテトリス</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-accent"></span>
+        <h1>TETRIS</h1>
+      </div>
+      <div class="header-actions">
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="サウンド切替" title="サウンド ON/OFF (M)">
+          <span id="sound-icon">🔊</span>
+          <span class="btn-label">効果音</span>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="一時停止" title="一時停止 (P / Esc)">
+          <span>⏸</span>
+          <span class="btn-label">一時停止</span>
+        </button>
+        <button id="btn-restart" class="icon-btn" type="button" aria-label="リスタート" title="リスタート (R)">
+          <span>↻</span>
+          <span class="btn-label">リスタート</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <!-- Left Panel: Hold & Stats -->
+      <aside class="side-panel left-panel">
+        <section class="panel-card">
+          <div class="panel-title">HOLD <span class="key-hint">C / Shift</span></div>
+          <div class="mini-canvas-wrap">
+            <canvas id="hold-canvas" width="120" height="84"></canvas>
+          </div>
+        </section>
+
+        <section class="panel-card stats-card">
+          <div class="stat-item">
+            <span class="stat-label">SCORE</span>
+            <span id="score" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">HIGH SCORE</span>
+            <span id="high-score" class="stat-value accent">0</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat-item">
+              <span class="stat-label">LEVEL</span>
+              <span id="level" class="stat-value">1</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">LINES</span>
+              <span id="lines" class="stat-value">0</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card controls-card">
+          <div class="panel-title">操作方法</div>
+          <ul class="controls-list">
+            <li><span class="keys"><kbd>←</kbd><kbd>→</kbd></span><span>移動</span></li>
+            <li><span class="keys"><kbd>↓</kbd></span><span>ソフトドロップ</span></li>
+            <li><span class="keys"><kbd>Space</kbd></span><span>ハードドロップ</span></li>
+            <li><span class="keys"><kbd>↑</kbd><kbd>X</kbd></span><span>右回転</span></li>
+            <li><span class="keys"><kbd>Z</kbd></span><span>左回転</span></li>
+            <li><span class="keys"><kbd>C</kbd><kbd>Shift</kbd></span><span>ホールド</span></li>
+            <li><span class="keys"><kbd>P</kbd><kbd>Esc</kbd></span><span>一時停止</span></li>
+          </ul>
+        </section>
+      </aside>
+
+      <!-- Center: Main Board -->
+      <section class="board-section">
+        <div class="board-frame">
+          <canvas id="board-canvas" width="300" height="600" aria-label="テトリス盤面"></canvas>
+          <div id="callout-layer" class="callout-layer" aria-live="polite"></div>
+
+          <!-- Start / Pause / Game Over Overlay -->
+          <div id="overlay" class="overlay visible">
+            <div class="overlay-content">
+              <p id="overlay-badge" class="overlay-badge">READY</p>
+              <h2 id="overlay-title">TETRIS</h2>
+              <p id="overlay-subtitle" class="overlay-subtitle">ラインを揃えてハイスコアを目指そう</p>
+              <div id="overlay-stats" class="overlay-stats hidden">
+                <div><span>SCORE</span><strong id="final-score">0</strong></div>
+                <div><span>LINES</span><strong id="final-lines">0</strong></div>
+                <div><span>LEVEL</span><strong id="final-level">1</strong></div>
+              </div>
+              <button id="overlay-btn" class="primary-btn" type="button">ゲーム開始</button>
+              <p id="overlay-hint" class="overlay-hint">Enter または Space でも開始できます</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Next Queue -->
+      <aside class="side-panel right-panel">
+        <section class="panel-card">
+          <div class="panel-title">NEXT</div>
+          <div class="next-canvas-wrap">
+            <canvas id="next-canvas" width="120" height="320"></canvas>
+          </div>
+        </section>
+
+        <section class="panel-card status-card">
+          <div class="panel-title">STATUS</div>
+          <div class="status-badges">
+            <div id="b2b-badge" class="status-pill">BACK-TO-BACK</div>
+            <div id="combo-badge" class="status-pill">COMBO ×0</div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Touch Controls (Mobile / Tablet) -->
+    <section class="touch-controls" aria-label="タッチ操作">
+      <div class="touch-row">
+        <button class="touch-btn" data-action="hold" type="button">HOLD</button>
+        <button class="touch-btn" data-action="rotateLeft" type="button">↺</button>
+        <button class="touch-btn" data-action="rotateRight" type="button">↻</button>
+        <button class="touch-btn accent-btn" data-action="hardDrop" type="button">DROP</button>
+      </div>
+      <div class="touch-row">
+        <button class="touch-btn wide" data-action="left" type="button">◀</button>
+        <button class="touch-btn wide" data-action="down" type="button">▼</button>
+        <button class="touch-btn wide" data-action="right" type="button">▶</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
